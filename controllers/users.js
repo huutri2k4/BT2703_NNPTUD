@@ -1,4 +1,5 @@
 let userModel = require('../schemas/users');
+let bcrypt = require('bcrypt')
 
 module.exports = {
     CreateAnUser: function (username, password,
@@ -52,5 +53,17 @@ module.exports = {
         } catch (error) {
             return false
         }
+    },
+    ChangePassword: async function (userId, oldPassword, newPassword) {
+        let user = await userModel.findById(userId);
+        if (!user) {
+            throw new Error('User not found');
+        }
+        if (!bcrypt.compareSync(oldPassword, user.password)) {
+            throw new Error('Old password is incorrect');
+        }
+        user.password = bcrypt.hashSync(newPassword, 10);
+        await user.save();
+        return user;
     }
 }
